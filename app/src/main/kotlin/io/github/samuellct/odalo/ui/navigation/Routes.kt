@@ -1,0 +1,24 @@
+package io.github.samuellct.odalo.ui.navigation
+
+import kotlinx.serialization.Serializable
+
+@Serializable data object HomeRoute
+
+@Serializable data object FuelRoute
+
+@Serializable data object ExpensesRoute
+
+@Serializable data object TripsRoute
+
+@Serializable data object VehicleRoute
+
+@Serializable data object SettingsRoute
+
+/** Route of each bottom bar tab. */
+val Tab.route: Any
+    get() = when (this) {
+        Tab.HOME -> HomeRoute
+        Tab.FUEL -> FuelRoute
+        Tab.EXPENSES -> ExpensesRoute
+        Tab.TRIPS -> TripsRoute
+    }

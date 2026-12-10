@@ -10,4 +10,7 @@
     <string name="action_vehicle">Véhicule</string>
     <string name="action_settings">Réglages</string>
     <string name="action_back">Retour</string>
+
+    <string name="title_vehicle">Véhicule</string>
+    <string name="title_settings">Réglages</string>
 </resources>
