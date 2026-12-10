@@ -1,0 +1,12 @@
+# Overrides on top of detekt's default configuration (buildUponDefaultConfig = true).
+naming:
+  FunctionNaming:
+    # Composable functions are named in PascalCase.
+    ignoreAnnotated: ['Composable']
+
+formatting:
+  # Compose code commonly uses trailing commas and long parameter lists.
+  TrailingCommaOnCallSite:
+    active: false
+  TrailingCommaOnDeclarationSite:
+    active: false
