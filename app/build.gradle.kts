@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.room3)
 }
 
 // Release signing reads a properties file kept outside the repository.
@@ -61,6 +62,10 @@ android {
     }
 }
 
+room3 {
+    schemaDirectory("$projectDir/schemas")
+}
+
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
@@ -89,6 +94,10 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+
+    implementation(libs.room3.runtime)
+    implementation(libs.androidx.sqlite.framework)
+    ksp(libs.room3.compiler)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
