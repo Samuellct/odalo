@@ -1,4 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Odalo</string>
+
+    <string name="nav_home">Accueil</string>
+    <string name="nav_fuel">Pleins</string>
+    <string name="nav_expenses">Dépenses</string>
+    <string name="nav_trips">Trajets</string>
+
+    <string name="action_add_fill">Ajouter un plein</string>
+    <string name="action_vehicle">Véhicule</string>
+    <string name="action_settings">Réglages</string>
+    <string name="action_back">Retour</string>
 </resources>

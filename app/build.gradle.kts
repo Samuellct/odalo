@@ -69,7 +69,7 @@ room3 {
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
-    source.setFrom("src/main/kotlin", "src/test/kotlin", "src/androidTest/kotlin")
+    source.setFrom("src/main/kotlin", "src/debug/kotlin", "src/test/kotlin", "src/androidTest/kotlin")
 }
 
 // detekt 1.23.8 is compiled against Kotlin 2.0.21; keep its own classpath on that version.

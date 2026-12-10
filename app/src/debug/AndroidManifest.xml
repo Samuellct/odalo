@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Debug builds only: renders the home screen comp with sample figures to check the theme. -->
+        <activity
+            android:name=".debug.ThemeSpecimenActivity"
+            android:exported="true" />
+    </application>
+
+</manifest>
