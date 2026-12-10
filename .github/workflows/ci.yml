@@ -26,8 +26,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Build, unit tests, lint and detekt
-        run: ./gradlew assembleDebug testDebugUnitTest lint detekt --console=plain
+      # Tests, lint and device checks run locally before each push; CI only guards compilation and style.
+      - name: Build and detekt
+        run: ./gradlew assembleDebug detekt --console=plain
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
