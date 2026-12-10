@@ -99,7 +99,10 @@ dependencies {
     implementation(libs.androidx.sqlite.framework)
     ksp(libs.room3.compiler)
 
+    implementation(libs.datastore.preferences)
+
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
 
     detektPlugins(libs.detekt.formatting)
