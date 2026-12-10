@@ -1,0 +1,24 @@
+# Exclusion first: everything is ignored unless re-included below.
+/*
+
+!/.gitignore
+!/.gitattributes
+!/.editorconfig
+!/.github/
+!/README.md
+!/build.gradle.kts
+!/settings.gradle.kts
+!/gradle.properties
+!/gradlew
+!/gradlew.bat
+!/gradle/
+!/config/
+!/app/
+
+# Build output and local or secret files inside re-included folders
+/app/build/
+/app/release/
+*.jks
+*.keystore
+keystore.properties
+local.properties
