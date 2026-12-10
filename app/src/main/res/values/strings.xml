@@ -10,7 +10,31 @@
     <string name="action_vehicle">Véhicule</string>
     <string name="action_settings">Réglages</string>
     <string name="action_back">Retour</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_choose_date">Choisir la date</string>
 
     <string name="title_vehicle">Véhicule</string>
     <string name="title_settings">Réglages</string>
+
+    <string name="field_vehicle_name">Nom</string>
+    <string name="field_fuel">Carburant</string>
+    <string name="field_tank">Capacité du réservoir</string>
+    <string name="field_insurance">Date anniversaire de l’assurance</string>
+    <string name="unit_litre">L</string>
+
+    <string name="error_name_required">Nom obligatoire</string>
+    <string name="error_fuel_required">Carburant obligatoire</string>
+    <string name="error_tank_invalid">Capacité entre 1 et 200 L</string>
+
+    <string name="fuel_gazole">Gazole</string>
+    <string name="fuel_sp95">SP95</string>
+    <string name="fuel_sp95_e10">SP95-E10</string>
+    <string name="fuel_sp98">SP98</string>
+    <string name="fuel_e85">E85</string>
+    <string name="fuel_gplc">GPL</string>
+
+    <string name="settings_section_period">Période d’analyse</string>
+    <string name="settings_section_trips">Trajets automatiques</string>
 </resources>

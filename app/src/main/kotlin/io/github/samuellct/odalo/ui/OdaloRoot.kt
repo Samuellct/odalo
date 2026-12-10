@@ -12,7 +12,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
@@ -23,7 +22,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import io.github.samuellct.odalo.R
 import io.github.samuellct.odalo.ui.components.AddFillFab
 import io.github.samuellct.odalo.ui.components.OdaloBottomBar
 import io.github.samuellct.odalo.ui.components.OdaloTopBar
@@ -46,7 +44,8 @@ fun OdaloRoot(viewModel: AppViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     when (val current = state) {
         AppState.Loading -> Box(Modifier.fillMaxSize())
-        AppState.NoVehicle -> TabsHost(vehicleName = stringResource(R.string.app_name))
+        // First launch: the vehicle form is the whole app until it is saved, then the tabs appear.
+        AppState.NoVehicle -> VehicleScreen(onBack = null, onSaved = {})
         is AppState.Ready -> TabsHost(vehicleName = current.vehicle.name)
     }
 }
