@@ -19,6 +19,15 @@ class FrenchFormatTest {
     }
 
     @Test
+    fun `months have a short date, a name and an initial`() {
+        assertEquals("04 déc.", FrenchFormat.dayShortMonth(LocalDate.of(2026, 12, 4)))
+        assertEquals("15 juil.", FrenchFormat.dayShortMonth(LocalDate.of(2026, 7, 15)))
+        assertEquals("août", FrenchMonths.name(java.time.YearMonth.of(2026, 8)))
+        assertEquals("Février", FrenchMonths.nameCapitalized(java.time.YearMonth.of(2026, 2)))
+        assertEquals("S", FrenchMonths.initial(java.time.YearMonth.of(2026, 9)))
+    }
+
+    @Test
     fun `a calendar year shows as its number, any other window as its two dates`() {
         assertEquals("2026", FrenchFormat.window(DateWindow(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31))))
         assertEquals(

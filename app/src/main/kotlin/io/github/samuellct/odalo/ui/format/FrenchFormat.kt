@@ -19,12 +19,16 @@ object FrenchFormat {
     private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy", locale)
     private val dayMonthFormatter = DateTimeFormatter.ofPattern("dd/MM", locale)
     private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm", locale)
+    private val dayShortMonthFormatter = DateTimeFormatter.ofPattern("dd MMM", locale)
 
     /** 15/07/2026 */
     fun date(date: LocalDate): String = date.format(dateFormatter)
 
     /** 15/07, for tables that show the year apart. */
     fun dayMonth(date: LocalDate): String = date.format(dayMonthFormatter)
+
+    /** 04 déc., for one-line summaries. */
+    fun dayShortMonth(date: LocalDate): String = date.format(dayShortMonthFormatter)
 
     /** "2026" for a calendar year, "15/07/2026 au 14/07/2027" for any other window. */
     fun window(window: DateWindow): String {

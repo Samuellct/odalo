@@ -13,7 +13,9 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -34,6 +36,7 @@ import io.github.samuellct.odalo.ui.expense.ExpenseFormScreen
 import io.github.samuellct.odalo.ui.expense.ExpenseListScreen
 import io.github.samuellct.odalo.ui.fuel.FuelFormScreen
 import io.github.samuellct.odalo.ui.fuel.FuelListScreen
+import io.github.samuellct.odalo.ui.home.HomeScreen
 import io.github.samuellct.odalo.ui.navigation.ExpenseFormRoute
 import io.github.samuellct.odalo.ui.navigation.ExpensesRoute
 import io.github.samuellct.odalo.ui.navigation.FuelFormRoute
@@ -69,6 +72,8 @@ private fun TabsHost(vehicleName: String) {
     val destination = backStackEntry?.destination
     val currentTab = destination?.currentTab()
     val snackbar = remember { SnackbarHostState() }
+    // The home page is long: its floating button shrinks to its icon once the page has scrolled.
+    var homeScrolled by remember { mutableStateOf(false) }
     RestoreResultMessage(snackbar)
 
     Scaffold(
@@ -87,17 +92,7 @@ private fun TabsHost(vehicleName: String) {
             }
         },
         floatingActionButton = {
-            when (currentTab) {
-                null -> Unit
-                Tab.EXPENSES -> AddFab(
-                    label = stringResource(R.string.action_add_expense),
-                    onClick = { navController.navigate(ExpenseFormRoute()) },
-                )
-                else -> AddFab(
-                    label = stringResource(R.string.action_add_fill),
-                    onClick = { navController.navigate(FuelFormRoute()) },
-                )
-            }
+            TabFab(currentTab, shrunk = currentTab == Tab.HOME && homeScrolled, navController::navigate)
         },
         snackbarHost = { SnackbarHost(snackbar) },
         containerColor = MaterialTheme.colorScheme.background,
@@ -111,7 +106,13 @@ private fun TabsHost(vehicleName: String) {
             exitTransition = { fadeOut(tween(FADE_MS)) },
             modifier = Modifier.padding(padding),
         ) {
-            composable<HomeRoute> { EmptyTab() }
+            composable<HomeRoute> {
+                HomeScreen(
+                    onOpenFill = { id -> navController.navigate(FuelFormRoute(id)) },
+                    onOpenExpense = { id -> navController.navigate(ExpenseFormRoute(id)) },
+                    onScrolledChange = { homeScrolled = it },
+                )
+            }
             composable<FuelRoute> { FuelListScreen(onOpen = { id -> navController.navigate(FuelFormRoute(id)) }) }
             composable<ExpensesRoute> {
                 ExpenseListScreen(onOpen = { id -> navController.navigate(ExpenseFormRoute(id)) })
@@ -122,6 +123,23 @@ private fun TabsHost(vehicleName: String) {
             composable<FuelFormRoute> { FuelFormScreen(onBack = { navController.popBackStack() }) }
             composable<ExpenseFormRoute> { ExpenseFormScreen(onBack = { navController.popBackStack() }) }
         }
+    }
+}
+
+/** The floating button of a tab: an expense on Dépenses, a fill-up anywhere else, none off the tabs. */
+@Composable
+private fun TabFab(tab: Tab?, shrunk: Boolean, navigate: (Any) -> Unit) {
+    when (tab) {
+        null -> Unit
+        Tab.EXPENSES -> AddFab(
+            label = stringResource(R.string.action_add_expense),
+            onClick = { navigate(ExpenseFormRoute()) },
+        )
+        else -> AddFab(
+            label = stringResource(R.string.action_add_fill),
+            onClick = { navigate(FuelFormRoute()) },
+            expanded = !shrunk,
+        )
     }
 }
 

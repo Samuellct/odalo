@@ -14,11 +14,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.github.samuellct.odalo.ui.theme.OdaloTextStyles
+
+/** Row height of a dense table: read-only rows, so no touch target to honour. */
+private val DenseRowHeight = 36.dp
 
 /**
  * Plain table: capital headers, hairline between rows, first column left-aligned and
- * figures right-aligned. [weights] sets each column's share of the width.
+ * figures right-aligned. [weights] sets each column's share of the width. A [dense] table has
+ * short rows without rules between them, for read-only summaries.
  */
 @Composable
 fun DataTable(
@@ -27,6 +32,7 @@ fun DataTable(
     weights: List<Float>,
     modifier: Modifier = Modifier,
     rowHeight: Dp = RowMinHeight,
+    dense: Boolean = false,
 ) {
     Column(modifier.fillMaxWidth()) {
         Row(
@@ -38,18 +44,19 @@ fun DataTable(
             }
         }
         Hairline()
-        rows.forEach { row ->
+        rows.forEachIndexed { rowIndex, row ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(rowHeight),
+                    .height(if (dense) DenseRowHeight else rowHeight),
             ) {
                 row.forEachIndexed { index, cell ->
                     Cell(cell, index, weights, MaterialTheme.typography.bodyLarge, header = false)
                 }
             }
-            Hairline()
+            // A dense table, read only, keeps a single rule under its last row.
+            if (!dense || rowIndex == rows.lastIndex) Hairline()
         }
     }
 }
