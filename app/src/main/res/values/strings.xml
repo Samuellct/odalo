@@ -138,4 +138,10 @@
     <string name="category_parking">Parking</string>
     <string name="category_roadworthiness">Contrôle technique</string>
     <string name="category_other">Autre</string>
+    <string name="column_category">Catégorie</string>
+    <string name="label_total">Total</string>
+    <string name="action_previous_period">Période précédente</string>
+    <string name="action_next_period">Période suivante</string>
+    <string name="action_edit_expense">Modifier la dépense</string>
+    <string name="a11y_expense_row">%1$s, %2$s, %3$s euros</string>
 </resources>
