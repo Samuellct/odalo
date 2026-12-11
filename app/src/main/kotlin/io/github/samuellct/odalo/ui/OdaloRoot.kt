@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
@@ -25,11 +26,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import io.github.samuellct.odalo.ui.components.AddFillFab
+import io.github.samuellct.odalo.R
+import io.github.samuellct.odalo.ui.components.AddFab
 import io.github.samuellct.odalo.ui.components.OdaloBottomBar
 import io.github.samuellct.odalo.ui.components.OdaloTopBar
+import io.github.samuellct.odalo.ui.expense.ExpenseFormScreen
 import io.github.samuellct.odalo.ui.fuel.FuelFormScreen
 import io.github.samuellct.odalo.ui.fuel.FuelListScreen
+import io.github.samuellct.odalo.ui.navigation.ExpenseFormRoute
 import io.github.samuellct.odalo.ui.navigation.ExpensesRoute
 import io.github.samuellct.odalo.ui.navigation.FuelFormRoute
 import io.github.samuellct.odalo.ui.navigation.FuelRoute
@@ -82,7 +86,17 @@ private fun TabsHost(vehicleName: String) {
             }
         },
         floatingActionButton = {
-            if (currentTab != null) AddFillFab(onClick = { navController.navigate(FuelFormRoute()) })
+            when (currentTab) {
+                null -> Unit
+                Tab.EXPENSES -> AddFab(
+                    label = stringResource(R.string.action_add_expense),
+                    onClick = { navController.navigate(ExpenseFormRoute()) },
+                )
+                else -> AddFab(
+                    label = stringResource(R.string.action_add_fill),
+                    onClick = { navController.navigate(FuelFormRoute()) },
+                )
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
         containerColor = MaterialTheme.colorScheme.background,
@@ -103,6 +117,7 @@ private fun TabsHost(vehicleName: String) {
             composable<VehicleRoute> { VehicleScreen(onBack = { navController.popBackStack() }) }
             composable<SettingsRoute> { SettingsScreen(onBack = { navController.popBackStack() }) }
             composable<FuelFormRoute> { FuelFormScreen(onBack = { navController.popBackStack() }) }
+            composable<ExpenseFormRoute> { ExpenseFormScreen(onBack = { navController.popBackStack() }) }
         }
     }
 }

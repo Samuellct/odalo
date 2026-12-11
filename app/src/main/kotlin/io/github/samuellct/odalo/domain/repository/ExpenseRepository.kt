@@ -9,6 +9,9 @@ interface ExpenseRepository {
 
     fun observe(id: Long): Flow<Expense?>
 
+    /** The photo paths stored with every expense of every vehicle. */
+    suspend fun photoPaths(): Set<String>
+
     suspend fun add(expense: Expense): Long
 
     suspend fun update(expense: Expense)

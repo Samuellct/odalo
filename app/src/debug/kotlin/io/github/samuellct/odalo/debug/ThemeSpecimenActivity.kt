@@ -18,7 +18,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import io.github.samuellct.odalo.ui.components.AddFillFab
+import io.github.samuellct.odalo.ui.components.AddFab
 import io.github.samuellct.odalo.ui.components.DataTable
 import io.github.samuellct.odalo.ui.components.EventRow
 import io.github.samuellct.odalo.ui.components.FabClearance
@@ -56,7 +56,7 @@ private fun HomeSpecimen() {
     Scaffold(
         topBar = { OdaloTopBar(title = "Clio IV", onVehicleClick = {}, onSettingsClick = {}) },
         bottomBar = { OdaloBottomBar(selected = Tab.HOME, onSelect = {}) },
-        floatingActionButton = { AddFillFab(onClick = {}, expanded = atTop) },
+        floatingActionButton = { AddFab(label = "Ajouter un plein", onClick = {}, expanded = atTop) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         Column(

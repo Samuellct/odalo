@@ -23,6 +23,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Lets the camera app write the invoice photo it takes; nothing else is shared. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- WorkManager is started by OdaloApp, with the Hilt worker factory. -->
         <provider
             android:name="androidx.startup.InitializationProvider"

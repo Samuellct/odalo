@@ -123,14 +123,14 @@ fun OdaloBottomBar(
     }
 }
 
-/** The floating button shown on every tab. */
+/** The floating "add" button of the tabs, named by [label]. */
 @Composable
-fun AddFillFab(
+fun AddFab(
+    label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     expanded: Boolean = true,
 ) {
-    val label = stringResource(R.string.action_add_fill)
     ExtendedFloatingActionButton(
         onClick = onClick,
         expanded = expanded,

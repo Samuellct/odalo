@@ -15,6 +15,8 @@ class RoomExpenseRepository @Inject constructor(
 
     override fun observe(id: Long): Flow<Expense?> = dao.observe(id).map { it?.toDomain() }
 
+    override suspend fun photoPaths(): Set<String> = dao.getAll().mapNotNull { it.photoPath }.toSet()
+
     override suspend fun add(expense: Expense): Long = dao.insert(expense.toEntity())
 
     override suspend fun update(expense: Expense) = dao.update(expense.toEntity())

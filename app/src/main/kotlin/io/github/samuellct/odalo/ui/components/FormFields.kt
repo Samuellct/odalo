@@ -64,7 +64,6 @@ fun FuelType.label(): Int = when (this) {
 }
 
 /** Fuel grade picked from the list of French grades. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FuelTypeField(
     selected: FuelType?,
@@ -72,27 +71,50 @@ fun FuelTypeField(
     onSelect: (FuelType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    ChoiceField(
+        label = R.string.field_fuel,
+        options = FuelType.entries,
+        optionLabel = { it.label() },
+        selected = selected,
+        error = R.string.error_fuel_required.takeIf { isError },
+        onSelect = onSelect,
+        modifier = modifier,
+    )
+}
+
+/** One value picked from a fixed list, in a drop-down menu; [error] is shown under the field. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun <T> ChoiceField(
+    @StringRes label: Int,
+    options: List<T>,
+    optionLabel: (T) -> Int,
+    selected: T?,
+    @StringRes error: Int?,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var expanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier) {
         OutlinedTextField(
-            value = selected?.let { stringResource(it.label()) }.orEmpty(),
+            value = selected?.let { stringResource(optionLabel(it)) }.orEmpty(),
             onValueChange = {},
             readOnly = true,
-            label = { Text(stringResource(R.string.field_fuel)) },
+            label = { Text(stringResource(label)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            isError = isError,
-            supportingText = messageText(isError, R.string.error_fuel_required),
+            isError = error != null,
+            supportingText = error?.let { messageText(true, it) },
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            FuelType.entries.forEach { fuel ->
+            options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(stringResource(fuel.label())) },
+                    text = { Text(stringResource(optionLabel(option))) },
                     onClick = {
-                        onSelect(fuel)
+                        onSelect(option)
                         expanded = false
                     },
                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
