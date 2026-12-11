@@ -27,6 +27,9 @@ sealed interface FillConsumption {
 
 data class FillUpConsumption(val entry: FuelEntry, val consumption: FillConsumption)
 
+/** A valid interval between two full fill-ups: [start] left out, [end] included. */
+data class MeasuredInterval(val start: FuelEntry, val end: FuelEntry, val measured: FillConsumption.Measured)
+
 /**
  * Consumption between two successive full fill-ups P_a and P_b: distance = odometer(P_b) − odometer(P_a),
  * fuel = litres of every fill-up after P_a up to P_b included. A partial fill-up has no consumption
@@ -48,12 +51,7 @@ object Consumption {
         from: LocalDateTime? = null,
         to: LocalDateTime? = null,
     ): FillConsumption.Measured? {
-        val intervals = walk(entries).mapNotNull { step ->
-            val start = step.intervalStart ?: return@mapNotNull null
-            val startsInside = from == null || start.dateTime >= from
-            val endsInside = to == null || step.entry.dateTime <= to
-            (step.consumption as? FillConsumption.Measured)?.takeIf { startsInside && endsInside }
-        }
+        val intervals = intervals(entries, from, to).map { it.measured }
         return if (intervals.isEmpty()) {
             null
         } else {
@@ -62,6 +60,19 @@ object Consumption {
                 distanceKm = intervals.sumOf { it.distanceKm },
             )
         }
+    }
+
+    /** The valid intervals that start and end inside [from]..[to] (both optional and inclusive), in date order. */
+    fun intervals(
+        entries: List<FuelEntry>,
+        from: LocalDateTime? = null,
+        to: LocalDateTime? = null,
+    ): List<MeasuredInterval> = walk(entries).mapNotNull { step ->
+        val start = step.intervalStart ?: return@mapNotNull null
+        val measured = step.consumption as? FillConsumption.Measured ?: return@mapNotNull null
+        val startsInside = from == null || start.dateTime >= from
+        val endsInside = to == null || step.entry.dateTime <= to
+        MeasuredInterval(start, step.entry, measured).takeIf { startsInside && endsInside }
     }
 
     private class Step(val entry: FuelEntry, val consumption: FillConsumption, val intervalStart: FuelEntry?)
