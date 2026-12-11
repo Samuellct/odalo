@@ -14,6 +14,7 @@ import io.github.samuellct.odalo.data.backup.BackupManager
 import io.github.samuellct.odalo.data.backup.BackupManifest
 import io.github.samuellct.odalo.data.backup.InvalidBackupException
 import io.github.samuellct.odalo.data.backup.NewerBackupException
+import io.github.samuellct.odalo.data.export.CsvExporter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,12 +32,15 @@ enum class SettingsMessage {
     RESTORE_NEWER,
     RESTORE_FAILED,
     AUTO_BACKUP_FAILED,
+    EXPORT_DONE,
+    EXPORT_FAILED,
 }
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val backupManager: BackupManager,
     private val autoBackup: AutoBackup,
+    private val csvExporter: CsvExporter,
     private val clock: Clock,
 ) : ViewModel() {
     /** Null until first read. */
@@ -45,6 +49,10 @@ class SettingsViewModel @Inject constructor(
 
     /** True while a backup, restore or export runs; the actions are disabled meanwhile. */
     var busy by mutableStateOf(false)
+        private set
+
+    /** True while the CSV export runs, so its own section shows the progress. */
+    var exporting by mutableStateOf(false)
         private set
 
     var message by mutableStateOf<SettingsMessage?>(null)
@@ -81,6 +89,16 @@ class SettingsViewModel @Inject constructor(
         autoBackup.disable()
     }
 
+    fun exportCsv(folder: Uri) = run(failure = { SettingsMessage.EXPORT_FAILED }) {
+        exporting = true
+        try {
+            csvExporter.exportTo(folder)
+            message = SettingsMessage.EXPORT_DONE
+        } finally {
+            exporting = false
+        }
+    }
+
     fun cancelRestore() {
         restoreCandidate = null
         viewModelScope.launch { backupManager.discardRestore() }
@@ -88,12 +106,6 @@ class SettingsViewModel @Inject constructor(
 
     fun messageShown() {
         message = null
-    }
-
-    private fun restoreFailure(e: Exception): SettingsMessage = when (e) {
-        is NewerBackupException -> SettingsMessage.RESTORE_NEWER
-        is InvalidBackupException -> SettingsMessage.RESTORE_INVALID
-        else -> SettingsMessage.RESTORE_FAILED
     }
 
     private fun run(
@@ -120,4 +132,10 @@ class SettingsViewModel @Inject constructor(
         const val TAG = "Odalo"
         const val STOP_TIMEOUT_MS = 5_000L
     }
+}
+
+private fun restoreFailure(e: Exception): SettingsMessage = when (e) {
+    is NewerBackupException -> SettingsMessage.RESTORE_NEWER
+    is InvalidBackupException -> SettingsMessage.RESTORE_INVALID
+    else -> SettingsMessage.RESTORE_FAILED
 }

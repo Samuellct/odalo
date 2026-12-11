@@ -96,6 +96,8 @@ private fun SettingsMessage.textRes(): Int = when (this) {
     SettingsMessage.RESTORE_NEWER -> R.string.message_restore_newer
     SettingsMessage.RESTORE_FAILED -> R.string.message_restore_failed
     SettingsMessage.AUTO_BACKUP_FAILED -> R.string.message_auto_backup_failed
+    SettingsMessage.EXPORT_DONE -> R.string.message_export_done
+    SettingsMessage.EXPORT_FAILED -> R.string.message_export_failed
 }
 
 const val ZIP_MIME = "application/zip"

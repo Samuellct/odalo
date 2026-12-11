@@ -101,6 +101,10 @@
     <string name="notification_backup_title">Sauvegarde automatique impossible</string>
     <string name="notification_backup_folder">Le dossier n’est plus accessible. Choisissez-en un autre dans les réglages.</string>
     <string name="notification_backup_write">Le fichier de sauvegarde n’a pas pu être écrit.</string>
+    <string name="settings_section_export">Export</string>
+    <string name="action_export_csv">Exporter en CSV</string>
+    <string name="message_export_done">Fichiers CSV exportés</string>
+    <string name="message_export_failed">L’export a échoué</string>
     <string name="settings_section_period">Période d’analyse</string>
     <string name="settings_section_trips">Trajets automatiques</string>
 </resources>

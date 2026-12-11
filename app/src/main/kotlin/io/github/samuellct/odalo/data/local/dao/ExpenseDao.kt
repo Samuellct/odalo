@@ -13,6 +13,10 @@ interface ExpenseDao {
     @Query("SELECT * FROM expense WHERE vehicleId = :vehicleId ORDER BY date DESC, id DESC")
     fun observeByVehicle(vehicleId: Long): Flow<List<ExpenseEntity>>
 
+    /** Every expense of every vehicle, for the export. */
+    @Query("SELECT * FROM expense ORDER BY date, id")
+    suspend fun getAll(): List<ExpenseEntity>
+
     @Query("SELECT * FROM expense WHERE id = :id")
     fun observe(id: Long): Flow<ExpenseEntity?>
 

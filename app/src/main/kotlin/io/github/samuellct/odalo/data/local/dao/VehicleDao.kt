@@ -13,6 +13,9 @@ interface VehicleDao {
     @Query("SELECT * FROM vehicle ORDER BY id")
     fun observeAll(): Flow<List<VehicleEntity>>
 
+    @Query("SELECT * FROM vehicle ORDER BY id")
+    suspend fun getAll(): List<VehicleEntity>
+
     @Query("SELECT * FROM vehicle WHERE id = :id")
     fun observe(id: Long): Flow<VehicleEntity?>
 

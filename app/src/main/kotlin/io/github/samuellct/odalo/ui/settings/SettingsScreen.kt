@@ -66,7 +66,9 @@ fun SettingsScreen(
     }
     val restore = rememberRestoreFlow(viewModel)
     val pickFolder = rememberAutoBackupFolderPicker(viewModel)
-    val autoBackup by viewModel.autoBackupStatus.collectAsStateWithLifecycle()
+    val exportCsv = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        uri?.let(viewModel::exportCsv)
+    }
 
     Scaffold(
         topBar = { BackTopBar(title = stringResource(R.string.title_settings), onBack = onBack) },
@@ -81,28 +83,55 @@ fun SettingsScreen(
                 .padding(horizontal = ScreenMargin),
         ) {
             Spacer(Modifier.height(SpaceLg))
-            SettingsSection(stringResource(R.string.settings_section_backup), busy = viewModel.busy) {
+            BackupSection(
+                viewModel = viewModel,
+                onBackup = { saveBackup.launch(viewModel.suggestedBackupName()) },
+                onRestore = restore,
+                onPickFolder = pickFolder,
+            )
+            SettingsSection(stringResource(R.string.settings_section_export), busy = viewModel.exporting) {
                 SettingsRow(
-                    label = stringResource(R.string.action_backup_now),
+                    label = stringResource(R.string.action_export_csv),
                     enabled = !viewModel.busy,
-                    onClick = { saveBackup.launch(viewModel.suggestedBackupName()) },
+                    onClick = { exportCsv.launch(null) },
                 )
-                SettingsRow(
-                    label = stringResource(R.string.action_restore),
-                    enabled = !viewModel.busy,
-                    onClick = restore,
-                )
-                autoBackup?.let { status ->
-                    AutoBackupRow(
-                        status = status,
-                        enabled = !viewModel.busy,
-                        onPickFolder = pickFolder,
-                        onStop = viewModel::disableAutoBackup,
-                    )
-                }
             }
             SettingsSection(stringResource(R.string.settings_section_period))
             SettingsSection(stringResource(R.string.settings_section_trips))
+        }
+    }
+}
+
+/** Manual backup, restore and the weekly backup switch. */
+@Composable
+private fun BackupSection(
+    viewModel: SettingsViewModel,
+    onBackup: () -> Unit,
+    onRestore: () -> Unit,
+    onPickFolder: () -> Unit,
+) {
+    val autoBackup by viewModel.autoBackupStatus.collectAsStateWithLifecycle()
+    SettingsSection(
+        stringResource(R.string.settings_section_backup),
+        busy = viewModel.busy && !viewModel.exporting,
+    ) {
+        SettingsRow(
+            label = stringResource(R.string.action_backup_now),
+            enabled = !viewModel.busy,
+            onClick = onBackup,
+        )
+        SettingsRow(
+            label = stringResource(R.string.action_restore),
+            enabled = !viewModel.busy,
+            onClick = onRestore,
+        )
+        autoBackup?.let { status ->
+            AutoBackupRow(
+                status = status,
+                enabled = !viewModel.busy,
+                onPickFolder = onPickFolder,
+                onStop = viewModel::disableAutoBackup,
+            )
         }
     }
 }

@@ -14,6 +14,10 @@ interface TripDao {
     @Query("SELECT * FROM trip WHERE vehicleId = :vehicleId ORDER BY startedAt DESC")
     fun observeByVehicle(vehicleId: Long): Flow<List<TripEntity>>
 
+    /** Every trip of every vehicle, for the export. */
+    @Query("SELECT * FROM trip ORDER BY startedAt, id")
+    suspend fun getAll(): List<TripEntity>
+
     @Query("SELECT * FROM trip WHERE id = :id")
     fun observe(id: Long): Flow<TripEntity?>
 

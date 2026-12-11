@@ -13,6 +13,10 @@ interface FuelEntryDao {
     @Query("SELECT * FROM fuel_entry WHERE vehicleId = :vehicleId ORDER BY odometerKm, dateTime")
     fun observeByVehicle(vehicleId: Long): Flow<List<FuelEntryEntity>>
 
+    /** Every fill-up of every vehicle, for the export. */
+    @Query("SELECT * FROM fuel_entry ORDER BY vehicleId, dateTime, id")
+    suspend fun getAll(): List<FuelEntryEntity>
+
     @Query("SELECT * FROM fuel_entry WHERE id = :id")
     fun observe(id: Long): Flow<FuelEntryEntity?>
 
