@@ -77,6 +77,10 @@
     <string name="fuel_e85">E85</string>
     <string name="fuel_gplc">GPL</string>
 
+    <string name="settings_section_backup">Sauvegarde</string>
+    <string name="action_backup_now">Sauvegarder maintenant</string>
+    <string name="message_backup_done">Sauvegarde enregistrée</string>
+    <string name="message_backup_failed">La sauvegarde a échoué</string>
     <string name="settings_section_period">Période d’analyse</string>
     <string name="settings_section_trips">Trajets automatiques</string>
 </resources>

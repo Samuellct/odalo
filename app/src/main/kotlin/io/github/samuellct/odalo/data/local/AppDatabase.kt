@@ -24,7 +24,7 @@ import io.github.samuellct.odalo.data.local.entity.VehicleEntity
         TripEntity::class,
         TripPointEntity::class,
     ],
-    version = 2,
+    version = AppDatabase.VERSION,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AppDatabase.DropFuelEntryPhoto::class),
@@ -46,5 +46,11 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val FILE_NAME = "odalo.db"
+
+        /** Schema version; a backup from a higher version cannot be restored. */
+        const val VERSION = 2
+
+        /** Every table, parents first. */
+        val TABLES = listOf("vehicle", "fuel_entry", "expense", "trip", "trip_point")
     }
 }

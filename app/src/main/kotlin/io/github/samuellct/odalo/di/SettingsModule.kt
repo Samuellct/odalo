@@ -23,7 +23,7 @@ abstract class SettingsModule {
 
     companion object {
         /** Stored as files/datastore/settings.preferences_pb in the app's private storage. */
-        private const val FILE_NAME = "settings"
+        const val FILE_NAME = "settings"
 
         @Provides
         @Singleton
