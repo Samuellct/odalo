@@ -4,6 +4,11 @@ naming:
     # Composable functions are named in PascalCase.
     ignoreAnnotated: ['Composable']
 
+complexity:
+  LongParameterList:
+    # A composable takes its state, its callbacks and a modifier as parameters.
+    ignoreAnnotated: ['Composable']
+
 formatting:
   # Compose code commonly uses trailing commas and long parameter lists.
   TrailingCommaOnCallSite:

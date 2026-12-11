@@ -14,19 +14,43 @@
     <string name="action_ok">OK</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_choose_date">Choisir la date</string>
+    <string name="action_choose_time">Choisir l’heure</string>
+    <string name="action_save_anyway">Enregistrer quand même</string>
 
     <string name="title_vehicle">Véhicule</string>
     <string name="title_settings">Réglages</string>
+    <string name="title_new_fill">Nouveau plein</string>
+    <string name="title_edit_fill">Plein</string>
 
     <string name="field_vehicle_name">Nom</string>
     <string name="field_fuel">Carburant</string>
     <string name="field_tank">Capacité du réservoir</string>
     <string name="field_insurance">Date anniversaire de l’assurance</string>
     <string name="unit_litre">L</string>
+    <string name="unit_km">km</string>
+    <string name="unit_euro">€</string>
+
+    <string name="field_date">Date</string>
+    <string name="field_time">Heure</string>
+    <string name="field_odometer">Kilométrage</string>
+    <string name="field_litres">Litres</string>
+    <string name="field_unit_price">Prix/L</string>
+    <string name="field_total">Total</string>
+    <string name="field_station">Station</string>
+    <string name="field_full">Plein complet</string>
+    <string name="field_previous_missed">Plein précédent oublié</string>
+    <string name="state_computed">calculé</string>
 
     <string name="error_name_required">Nom obligatoire</string>
     <string name="error_fuel_required">Carburant obligatoire</string>
     <string name="error_tank_invalid">Capacité entre 1 et 200 L</string>
+    <string name="error_odometer_invalid">Kilométrage en km entiers</string>
+    <string name="error_litres_invalid">Au plus 3 décimales</string>
+    <string name="error_unit_price_invalid">Au plus 3 décimales</string>
+    <string name="error_total_invalid">Au plus 2 décimales</string>
+    <string name="error_amounts_missing">Saisir au moins deux valeurs parmi litres, prix et total</string>
+    <string name="warning_total_mismatch">Différent de litres × prix</string>
+    <string name="warning_odometer_below">Plus bas que le plein précédent (%1$s km)</string>
 
     <string name="fuel_gazole">Gazole</string>
     <string name="fuel_sp95">SP95</string>

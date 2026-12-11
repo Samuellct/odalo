@@ -1,10 +1,10 @@
 package io.github.samuellct.odalo.ui.format
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.Clock
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -15,31 +15,6 @@ class FrenchFormatTest {
     fun `dates use day, month, year with slashes`() {
         assertEquals("15/07/2026", FrenchFormat.date(LocalDate.of(2026, 7, 15)))
         assertEquals("01/01/2027", FrenchFormat.date(LocalDate.of(2027, 1, 1)))
-    }
-
-    @Test
-    fun `litres accept a comma or a dot and keep up to three decimals`() {
-        assertEquals(45_000, FrenchFormat.parseLitres("45"))
-        assertEquals(45_500, FrenchFormat.parseLitres("45,5"))
-        assertEquals(45_500, FrenchFormat.parseLitres(" 45.5 "))
-        assertEquals(41_205, FrenchFormat.parseLitres("41,205"))
-    }
-
-    @Test
-    fun `invalid litres are refused`() {
-        assertNull(FrenchFormat.parseLitres(""))
-        assertNull(FrenchFormat.parseLitres("abc"))
-        assertNull(FrenchFormat.parseLitres("0"))
-        assertNull(FrenchFormat.parseLitres("-3"))
-        assertNull(FrenchFormat.parseLitres("45,1234"))
-        assertNull(FrenchFormat.parseLitres("4 5"))
-    }
-
-    @Test
-    fun `litres are shown with a decimal comma and no trailing zeros`() {
-        assertEquals("45", FrenchFormat.litres(45_000))
-        assertEquals("45,5", FrenchFormat.litres(45_500))
-        assertEquals("41,205", FrenchFormat.litres(41_205))
     }
 
     @Test
@@ -74,5 +49,12 @@ class FrenchFormatTest {
     fun `current year is right across the summer time change`() {
         val afterChange = ZonedDateTime.of(2026, 3, 29, 3, 30, 0, 0, paris).toInstant()
         assertEquals(2026, FrenchFormat.currentYear(Clock.fixed(afterChange, paris)))
+    }
+
+    @Test
+    fun `short dates and times follow French conventions`() {
+        assertEquals("04/12", FrenchFormat.dayMonth(LocalDate.of(2026, 12, 4)))
+        assertEquals("07:05", FrenchFormat.time(LocalTime.of(7, 5)))
+        assertEquals("19:30", FrenchFormat.time(LocalTime.of(19, 30)))
     }
 }

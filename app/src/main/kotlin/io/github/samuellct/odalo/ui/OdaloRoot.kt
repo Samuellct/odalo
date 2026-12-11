@@ -25,7 +25,9 @@ import androidx.navigation.compose.rememberNavController
 import io.github.samuellct.odalo.ui.components.AddFillFab
 import io.github.samuellct.odalo.ui.components.OdaloBottomBar
 import io.github.samuellct.odalo.ui.components.OdaloTopBar
+import io.github.samuellct.odalo.ui.fuel.FuelFormScreen
 import io.github.samuellct.odalo.ui.navigation.ExpensesRoute
+import io.github.samuellct.odalo.ui.navigation.FuelFormRoute
 import io.github.samuellct.odalo.ui.navigation.FuelRoute
 import io.github.samuellct.odalo.ui.navigation.HomeRoute
 import io.github.samuellct.odalo.ui.navigation.SettingsRoute
@@ -38,7 +40,7 @@ import io.github.samuellct.odalo.ui.vehicle.VehicleScreen
 
 private const val FADE_MS = 150
 
-/** Top of the UI: the four tabs with their shared bars, plus the vehicle and settings screens. */
+/** Top of the UI: the four tabs with their shared bars, plus the vehicle, settings and fill-up screens. */
 @Composable
 fun OdaloRoot(viewModel: AppViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -73,8 +75,7 @@ private fun TabsHost(vehicleName: String) {
             }
         },
         floatingActionButton = {
-            // The fill-up form arrives with the fill-up screens; the button is already in place.
-            if (currentTab != null) AddFillFab(onClick = {})
+            if (currentTab != null) AddFillFab(onClick = { navController.navigate(FuelFormRoute()) })
         },
         containerColor = MaterialTheme.colorScheme.background,
         // The bars apply the system insets themselves; vehicle and settings screens apply their own.
@@ -93,6 +94,7 @@ private fun TabsHost(vehicleName: String) {
             composable<TripsRoute> { EmptyTab() }
             composable<VehicleRoute> { VehicleScreen(onBack = { navController.popBackStack() }) }
             composable<SettingsRoute> { SettingsScreen(onBack = { navController.popBackStack() }) }
+            composable<FuelFormRoute> { FuelFormScreen(onBack = { navController.popBackStack() }) }
         }
     }
 }

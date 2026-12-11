@@ -2,7 +2,8 @@ package io.github.samuellct.odalo.ui.vehicle
 
 import io.github.samuellct.odalo.domain.model.FuelType
 import io.github.samuellct.odalo.domain.model.Vehicle
-import io.github.samuellct.odalo.ui.format.FrenchFormat
+import io.github.samuellct.odalo.ui.format.FrenchNumbers
+import io.github.samuellct.odalo.ui.format.NumberInput
 import java.time.LocalDate
 
 enum class VehicleFieldError {
@@ -43,7 +44,7 @@ data class VehicleForm(
     }
 
     private fun tankMillilitres(): Int? =
-        FrenchFormat.parseLitres(tankLitres)?.takeIf { it in MIN_TANK_ML..MAX_TANK_ML }
+        NumberInput.parseLitres(tankLitres)?.takeIf { it in MIN_TANK_ML..MAX_TANK_ML }
 
     companion object {
         const val MIN_TANK_ML = 1_000
@@ -54,7 +55,7 @@ data class VehicleForm(
         fun from(vehicle: Vehicle) = VehicleForm(
             name = vehicle.name,
             fuelType = vehicle.fuelType,
-            tankLitres = FrenchFormat.litres(vehicle.tankCapacityMl),
+            tankLitres = FrenchNumbers.litres(vehicle.tankCapacityMl),
             insuranceAnniversary = vehicle.insuranceAnniversary,
         )
     }

@@ -14,6 +14,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object SettingsRoute
 
+/** Fill-up form: [id] 0 adds a fill-up, any other id edits that one. */
+@Serializable data class FuelFormRoute(val id: Long = 0)
+
 /** Route of each bottom bar tab. */
 val Tab.route: Any
     get() = when (this) {
