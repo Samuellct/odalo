@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.samuellct.odalo.R
 import io.github.samuellct.odalo.data.backup.BackupManifest
+import io.github.samuellct.odalo.data.backup.PendingRestore
 import io.github.samuellct.odalo.ui.format.FrenchFormat
 import io.github.samuellct.odalo.ui.restartApp
 import java.time.ZoneId
@@ -51,6 +52,18 @@ fun SettingsMessages(
     }
 }
 
+/** Reports, once, the restore that ran when the app started; on the first screen shown after it. */
+@Composable
+fun RestoreResultMessage(snackbar: SnackbarHostState) {
+    val restored = stringResource(R.string.message_restore_done)
+    val failed = stringResource(R.string.message_restore_failed)
+    LaunchedEffect(Unit) {
+        val result = PendingRestore.lastResult ?: return@LaunchedEffect
+        PendingRestore.lastResult = null
+        snackbar.showSnackbar(if (result == PendingRestore.Result.RESTORED) restored else failed)
+    }
+}
+
 /** Asks before a checked backup replaces the data; shows when the backup was made. */
 @Composable
 private fun RestoreDialog(
@@ -82,6 +95,7 @@ private fun SettingsMessage.textRes(): Int = when (this) {
     SettingsMessage.RESTORE_INVALID -> R.string.message_restore_invalid
     SettingsMessage.RESTORE_NEWER -> R.string.message_restore_newer
     SettingsMessage.RESTORE_FAILED -> R.string.message_restore_failed
+    SettingsMessage.AUTO_BACKUP_FAILED -> R.string.message_auto_backup_failed
 }
 
 const val ZIP_MIME = "application/zip"

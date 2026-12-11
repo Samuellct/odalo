@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,6 +39,7 @@ import io.github.samuellct.odalo.ui.navigation.Tab
 import io.github.samuellct.odalo.ui.navigation.TripsRoute
 import io.github.samuellct.odalo.ui.navigation.VehicleRoute
 import io.github.samuellct.odalo.ui.navigation.route
+import io.github.samuellct.odalo.ui.settings.RestoreResultMessage
 import io.github.samuellct.odalo.ui.settings.SettingsScreen
 import io.github.samuellct.odalo.ui.vehicle.VehicleScreen
 
@@ -59,6 +63,8 @@ private fun TabsHost(vehicleName: String) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
     val currentTab = destination?.currentTab()
+    val snackbar = remember { SnackbarHostState() }
+    RestoreResultMessage(snackbar)
 
     Scaffold(
         topBar = {
@@ -78,6 +84,7 @@ private fun TabsHost(vehicleName: String) {
         floatingActionButton = {
             if (currentTab != null) AddFillFab(onClick = { navController.navigate(FuelFormRoute()) })
         },
+        snackbarHost = { SnackbarHost(snackbar) },
         containerColor = MaterialTheme.colorScheme.background,
         // The bars apply the system insets themselves; vehicle and settings screens apply their own.
         contentWindowInsets = WindowInsets(0),

@@ -8,11 +8,16 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.samuellct.odalo.data.backup.AutoBackup
+import io.github.samuellct.odalo.data.backup.AutoBackupStatus
 import io.github.samuellct.odalo.data.backup.BackupManager
 import io.github.samuellct.odalo.data.backup.BackupManifest
 import io.github.samuellct.odalo.data.backup.InvalidBackupException
 import io.github.samuellct.odalo.data.backup.NewerBackupException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
@@ -25,13 +30,19 @@ enum class SettingsMessage {
     RESTORE_INVALID,
     RESTORE_NEWER,
     RESTORE_FAILED,
+    AUTO_BACKUP_FAILED,
 }
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val backupManager: BackupManager,
+    private val autoBackup: AutoBackup,
     private val clock: Clock,
 ) : ViewModel() {
+    /** Null until first read. */
+    val autoBackupStatus: StateFlow<AutoBackupStatus?> =
+        autoBackup.status.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
     /** True while a backup, restore or export runs; the actions are disabled meanwhile. */
     var busy by mutableStateOf(false)
         private set
@@ -60,6 +71,14 @@ class SettingsViewModel @Inject constructor(
         restoreCandidate = null
         backupManager.confirmRestore()
         restart()
+    }
+
+    fun enableAutoBackup(folder: Uri) = run(failure = { SettingsMessage.AUTO_BACKUP_FAILED }) {
+        autoBackup.enable(folder)
+    }
+
+    fun disableAutoBackup() = run(failure = { SettingsMessage.AUTO_BACKUP_FAILED }) {
+        autoBackup.disable()
     }
 
     fun cancelRestore() {
@@ -99,5 +118,6 @@ class SettingsViewModel @Inject constructor(
 
     private companion object {
         const val TAG = "Odalo"
+        const val STOP_TIMEOUT_MS = 5_000L
     }
 }

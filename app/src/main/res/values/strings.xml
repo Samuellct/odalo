@@ -89,6 +89,18 @@
     <string name="message_restore_newer">Cette sauvegarde vient d’une version plus récente d’Odalo</string>
     <string name="message_restore_failed">La restauration a échoué</string>
     <string name="message_restore_done">Données restaurées</string>
+    <string name="auto_backup">Sauvegarde automatique</string>
+    <string name="auto_backup_off">Désactivée</string>
+    <string name="auto_backup_folder">Chaque semaine dans %1$s</string>
+    <string name="auto_backup_last">Dernière : %1$s</string>
+    <string name="auto_backup_failed_folder">Échec le %1$s : dossier inaccessible, choisissez-en un autre</string>
+    <string name="auto_backup_failed_write">Échec le %1$s : fichier non écrit</string>
+    <string name="auto_backup_unreachable">Dossier inaccessible, choisissez-en un autre</string>
+    <string name="message_auto_backup_failed">Ce dossier ne peut pas être utilisé</string>
+    <string name="notification_channel_backup">Sauvegarde</string>
+    <string name="notification_backup_title">Sauvegarde automatique impossible</string>
+    <string name="notification_backup_folder">Le dossier n’est plus accessible. Choisissez-en un autre dans les réglages.</string>
+    <string name="notification_backup_write">Le fichier de sauvegarde n’a pas pu être écrit.</string>
     <string name="settings_section_period">Période d’analyse</string>
     <string name="settings_section_trips">Trajets automatiques</string>
 </resources>

@@ -40,6 +40,7 @@ import io.github.samuellct.odalo.ui.components.ScreenMargin
 import io.github.samuellct.odalo.ui.components.SpaceLg
 import io.github.samuellct.odalo.ui.components.SpaceMd
 import io.github.samuellct.odalo.ui.components.messageText
+import io.github.samuellct.odalo.ui.settings.RestoreResultMessage
 import io.github.samuellct.odalo.ui.settings.SettingsMessages
 import io.github.samuellct.odalo.ui.settings.SettingsViewModel
 import io.github.samuellct.odalo.ui.settings.rememberRestoreFlow
@@ -58,6 +59,7 @@ fun VehicleScreen(
     val snackbar = remember { SnackbarHostState() }
     val restore = if (onBack == null) {
         SettingsMessages(backupViewModel, snackbar)
+        RestoreResultMessage(snackbar)
         rememberRestoreFlow(backupViewModel)
     } else {
         null
