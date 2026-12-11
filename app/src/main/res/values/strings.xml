@@ -105,7 +105,7 @@
     <string name="action_export_csv">Exporter en CSV</string>
     <string name="message_export_done">Fichiers CSV exportés</string>
     <string name="message_export_failed">L’export a échoué</string>
-    <string name="settings_section_period">Période d’analyse</string>
+    <string name="settings_section_period">Période des dépenses</string>
     <string name="period_calendar_year">Année civile</string>
     <string name="period_insurance_year">Année d’assurance</string>
     <string name="period_insurance_missing">Date d’assurance non renseignée</string>
