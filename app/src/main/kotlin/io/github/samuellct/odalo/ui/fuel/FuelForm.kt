@@ -201,10 +201,13 @@ data class FuelForm(
 
         fun new(dateTime: LocalDateTime, fuelType: FuelType) = FuelForm(dateTime = dateTime, fuelType = fuelType)
 
-        /** A stored fill-up as typed text: every amount counts as typed. */
+        /**
+         * A stored fill-up as text. When its total is litres × price, the total counts as computed,
+         * so correcting the litres or the price updates it.
+         */
         fun from(entry: FuelEntry) = FuelForm(
             dateTime = entry.dateTime,
-            odometer = entry.odometerKm.toString(),
+            odometer = FrenchNumbers.km(entry.odometerKm),
             litres = FrenchNumbers.litres(entry.volumeMl),
             unitPrice = FrenchNumbers.unitPrice(entry.unitPriceMilli),
             total = FrenchNumbers.euros(entry.totalCents),
@@ -212,6 +215,9 @@ data class FuelForm(
             station = entry.station.orEmpty(),
             isFull = entry.isFull,
             previousMissed = entry.previousMissed,
+            computed = AmountField.TOTAL.takeIf {
+                abs(totalFrom(entry.volumeMl, entry.unitPriceMilli) - entry.totalCents) <= TOLERANCE_CENTS
+            },
         )
     }
 }

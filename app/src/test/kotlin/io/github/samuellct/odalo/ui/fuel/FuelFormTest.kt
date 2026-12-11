@@ -145,7 +145,46 @@ class FuelFormTest {
         )
         val form = FuelForm.from(stored)
         assertEquals("41,205", form.litres)
+        assertEquals("84\u202F312", form.odometer)
         assertEquals(stored, form.toEntry(id = 4, vehicleId = 1))
+    }
+
+    @Test
+    fun `correcting the litres of a stored fill-up updates its total`() {
+        val stored = FuelEntry(
+            id = 4,
+            vehicleId = 1,
+            dateTime = now,
+            odometerKm = 81_600,
+            volumeMl = 45_000,
+            unitPriceMilli = 1_750,
+            totalCents = 7_875,
+            fuelType = FuelType.SP95_E10,
+            station = null,
+            isFull = true,
+            previousMissed = false,
+        )
+        val form = FuelForm.from(stored).withAmount(AmountField.LITRES, "46")
+        assertEquals("80,50", form.total)
+        assertTrue(form.warnings(previousOdometerKm = null).isEmpty())
+    }
+
+    @Test
+    fun `a stored total that differs from litres times price stays as typed`() {
+        val stored = FuelEntry(
+            id = 5,
+            vehicleId = 1,
+            dateTime = now,
+            odometerKm = 81_600,
+            volumeMl = 45_000,
+            unitPriceMilli = 1_750,
+            totalCents = 7_500,
+            fuelType = FuelType.SP95_E10,
+            station = null,
+            isFull = true,
+            previousMissed = false,
+        )
+        assertNull(FuelForm.from(stored).computed)
     }
 
     @Test

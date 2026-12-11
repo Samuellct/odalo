@@ -1,6 +1,7 @@
 package io.github.samuellct.odalo.ui.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -18,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.samuellct.odalo.R
 import io.github.samuellct.odalo.ui.navigation.Tab
@@ -48,13 +51,14 @@ fun OdaloTopBar(
     }
 }
 
-/** Top bar of a secondary screen (vehicle, settings): back arrow and title. */
+/** Top bar of a secondary screen (vehicle, settings, fill-up): back arrow, title, optional actions. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BackTopBar(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     Column(modifier) {
         TopAppBar(
@@ -64,6 +68,7 @@ fun BackTopBar(
                     Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))
                 }
             },
+            actions = actions,
             colors = barColors(),
         )
         Hairline()
@@ -130,12 +135,13 @@ fun AddFillFab(
         onClick = onClick,
         expanded = expanded,
         // Collapsed to its icon while the screen is scrolled, so it does not hide table cells.
-        icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = if (expanded) null else label) },
+        icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
         text = { Text(label) },
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         shape = MaterialTheme.shapes.large,
-        modifier = modifier,
+        // The label text is not exposed to accessibility services on its own: name the button here.
+        modifier = modifier.semantics { contentDescription = label },
     )
 }
 

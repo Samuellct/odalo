@@ -86,4 +86,12 @@ class FuelFormViewModel @Inject constructor(
             }
         }
     }
+
+    /** Deletes the fill-up being edited, then calls [onDeleted]. */
+    fun delete(onDeleted: () -> Unit) {
+        viewModelScope.launch {
+            fuelRepository.observe(entryId).first()?.let { fuelRepository.delete(it) }
+            onDeleted()
+        }
+    }
 }

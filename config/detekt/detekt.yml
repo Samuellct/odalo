@@ -20,4 +20,6 @@ style:
   MagicNumber:
     # Theme files and the debug specimen are lists of design values (colours, sizes, sample figures).
     ignorePropertyDeclaration: true
+    # Enum entries declare their values once, by name (table column widths…).
+    ignoreEnums: true
     excludes: ['**/test/**', '**/androidTest/**', '**/ui/theme/**', '**/src/debug/**']

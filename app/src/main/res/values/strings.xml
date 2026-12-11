@@ -16,6 +16,24 @@
     <string name="action_choose_date">Choisir la date</string>
     <string name="action_choose_time">Choisir l’heure</string>
     <string name="action_save_anyway">Enregistrer quand même</string>
+    <string name="action_edit_fill">Modifier le plein</string>
+    <string name="action_delete_fill">Supprimer le plein</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="dialog_delete_fill">Supprimer ce plein ?</string>
+
+    <string name="column_date">Date</string>
+    <string name="column_km">Km</string>
+    <string name="column_litres">Litres</string>
+    <string name="column_euros">€</string>
+    <string name="column_consumption">L/100</string>
+
+    <string name="reason_partial">plein partiel</string>
+    <string name="reason_first_full">premier plein</string>
+    <string name="reason_previous_missed">plein manquant</string>
+    <string name="reason_invalid_distance">km incohérents</string>
+
+    <string name="a11y_fill_row">%1$s, %2$s km, %3$s litres, %4$s euros, %5$s</string>
+    <string name="a11y_consumption">%1$s litres aux 100 km</string>
 
     <string name="title_vehicle">Véhicule</string>
     <string name="title_settings">Réglages</string>
@@ -44,12 +62,12 @@
     <string name="error_name_required">Nom obligatoire</string>
     <string name="error_fuel_required">Carburant obligatoire</string>
     <string name="error_tank_invalid">Capacité entre 1 et 200 L</string>
-    <string name="error_odometer_invalid">Kilométrage en km entiers</string>
-    <string name="error_litres_invalid">Au plus 3 décimales</string>
-    <string name="error_unit_price_invalid">Au plus 3 décimales</string>
-    <string name="error_total_invalid">Au plus 2 décimales</string>
-    <string name="error_amounts_missing">Saisir au moins deux valeurs parmi litres, prix et total</string>
-    <string name="warning_total_mismatch">Différent de litres × prix</string>
+    <string name="error_odometer_invalid">Nombre entier de km</string>
+    <string name="error_litres_invalid">Litres : nombre positif, 3 décimales au plus</string>
+    <string name="error_unit_price_invalid">Prix : nombre positif, 3 décimales au plus</string>
+    <string name="error_total_invalid">Total : nombre positif, 2 décimales au plus</string>
+    <string name="error_amounts_missing">Remplir au moins deux des trois champs</string>
+    <string name="warning_total_mismatch">Total différent de litres × prix</string>
     <string name="warning_odometer_below">Plus bas que le plein précédent (%1$s km)</string>
 
     <string name="fuel_gazole">Gazole</string>

@@ -13,15 +13,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -42,18 +51,26 @@ import io.github.samuellct.odalo.ui.components.TimeField
 import io.github.samuellct.odalo.ui.components.messageText
 import io.github.samuellct.odalo.ui.format.FrenchNumbers
 
-/** Fill-up form, to add a fill-up or edit a stored one. */
+/** Fill-up form, to add a fill-up or edit a stored one; [onDone] follows a save or a delete. */
 @Composable
 fun FuelFormScreen(
     onBack: () -> Unit,
-    onSaved: () -> Unit = onBack,
+    onDone: () -> Unit = onBack,
     viewModel: FuelFormViewModel = hiltViewModel(),
 ) {
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = {
             BackTopBar(
                 title = stringResource(if (viewModel.isNew) R.string.title_new_fill else R.string.title_edit_fill),
                 onBack = onBack,
+                actions = {
+                    if (!viewModel.isNew) {
+                        IconButton(onClick = { confirmDelete = true }) {
+                            Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.action_delete_fill))
+                        }
+                    }
+                },
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
@@ -68,8 +85,25 @@ fun FuelFormScreen(
             previousOdometerKm = previousKm,
             saveAnyway = warnings.isNotEmpty() && warnings == viewModel.shownWarnings,
             onChange = viewModel::update,
-            onSave = { viewModel.save(onSaved) },
+            onSave = { viewModel.save(onDone) },
             modifier = Modifier.padding(padding),
+        )
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.dialog_delete_fill)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDelete = false
+                        viewModel.delete(onDone)
+                    },
+                ) { Text(stringResource(R.string.action_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
         )
     }
 }

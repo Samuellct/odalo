@@ -26,6 +26,7 @@ import io.github.samuellct.odalo.ui.components.AddFillFab
 import io.github.samuellct.odalo.ui.components.OdaloBottomBar
 import io.github.samuellct.odalo.ui.components.OdaloTopBar
 import io.github.samuellct.odalo.ui.fuel.FuelFormScreen
+import io.github.samuellct.odalo.ui.fuel.FuelListScreen
 import io.github.samuellct.odalo.ui.navigation.ExpensesRoute
 import io.github.samuellct.odalo.ui.navigation.FuelFormRoute
 import io.github.samuellct.odalo.ui.navigation.FuelRoute
@@ -89,7 +90,7 @@ private fun TabsHost(vehicleName: String) {
             modifier = Modifier.padding(padding),
         ) {
             composable<HomeRoute> { EmptyTab() }
-            composable<FuelRoute> { EmptyTab() }
+            composable<FuelRoute> { FuelListScreen(onOpen = { id -> navController.navigate(FuelFormRoute(id)) }) }
             composable<ExpensesRoute> { EmptyTab() }
             composable<TripsRoute> { EmptyTab() }
             composable<VehicleRoute> { VehicleScreen(onBack = { navController.popBackStack() }) }
