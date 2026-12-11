@@ -1,5 +1,6 @@
 package io.github.samuellct.odalo.ui.format
 
+import io.github.samuellct.odalo.domain.period.DateWindow
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -24,6 +25,13 @@ object FrenchFormat {
 
     /** 15/07, for tables that show the year apart. */
     fun dayMonth(date: LocalDate): String = date.format(dayMonthFormatter)
+
+    /** "2026" for a calendar year, "15/07/2026 au 14/07/2027" for any other window. */
+    fun window(window: DateWindow): String {
+        val start = window.start
+        val isCalendarYear = start.dayOfYear == 1 && window.endInclusive == start.withDayOfYear(start.lengthOfYear())
+        return if (isCalendarYear) start.year.toString() else "${date(start)} au ${date(window.endInclusive)}"
+    }
 
     /** 07:05, on the 24-hour clock. */
     fun time(time: LocalTime): String = time.format(timeFormatter)

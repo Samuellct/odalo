@@ -96,7 +96,7 @@ fun SettingsScreen(
                     onClick = { exportCsv.launch(null) },
                 )
             }
-            SettingsSection(stringResource(R.string.settings_section_period))
+            PeriodSection()
             SettingsSection(stringResource(R.string.settings_section_trips))
         }
     }
@@ -212,7 +212,7 @@ private fun dateTime(instant: Instant): String {
 
 /** A titled group of lines. While [busy], a thin progress bar runs under the title. */
 @Composable
-private fun SettingsSection(
+internal fun SettingsSection(
     title: String,
     busy: Boolean = false,
     content: @Composable () -> Unit = {},
@@ -266,7 +266,7 @@ private fun SettingsRow(
 }
 
 @Composable
-private fun SettingsRowText(
+internal fun SettingsRowText(
     label: String,
     value: String?,
     status: String?,
@@ -293,4 +293,4 @@ private fun SettingsRowText(
     }
 }
 
-private const val DISABLED_ALPHA = 0.38f
+internal const val DISABLED_ALPHA = 0.38f

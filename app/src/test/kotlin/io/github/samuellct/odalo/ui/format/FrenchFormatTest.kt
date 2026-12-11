@@ -1,5 +1,6 @@
 package io.github.samuellct.odalo.ui.format
 
+import io.github.samuellct.odalo.domain.period.DateWindow
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Clock
@@ -15,6 +16,19 @@ class FrenchFormatTest {
     fun `dates use day, month, year with slashes`() {
         assertEquals("15/07/2026", FrenchFormat.date(LocalDate.of(2026, 7, 15)))
         assertEquals("01/01/2027", FrenchFormat.date(LocalDate.of(2027, 1, 1)))
+    }
+
+    @Test
+    fun `a calendar year shows as its number, any other window as its two dates`() {
+        assertEquals("2026", FrenchFormat.window(DateWindow(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31))))
+        assertEquals(
+            "15/07/2026 au 14/07/2027",
+            FrenchFormat.window(DateWindow(LocalDate.of(2026, 7, 15), LocalDate.of(2027, 7, 14))),
+        )
+        assertEquals(
+            "01/01/2028 au 30/12/2028",
+            FrenchFormat.window(DateWindow(LocalDate.of(2028, 1, 1), LocalDate.of(2028, 12, 30))),
+        )
     }
 
     @Test
