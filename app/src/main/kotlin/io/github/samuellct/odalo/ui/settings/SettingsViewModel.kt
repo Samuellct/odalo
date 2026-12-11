@@ -9,6 +9,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.samuellct.odalo.data.backup.BackupManager
+import io.github.samuellct.odalo.data.backup.BackupManifest
+import io.github.samuellct.odalo.data.backup.InvalidBackupException
+import io.github.samuellct.odalo.data.backup.NewerBackupException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -19,6 +22,9 @@ import javax.inject.Inject
 enum class SettingsMessage {
     BACKUP_DONE,
     BACKUP_FAILED,
+    RESTORE_INVALID,
+    RESTORE_NEWER,
+    RESTORE_FAILED,
 }
 
 @HiltViewModel
@@ -33,33 +39,58 @@ class SettingsViewModel @Inject constructor(
     var message by mutableStateOf<SettingsMessage?>(null)
         private set
 
+    /** A checked backup waiting for the user to confirm that it replaces the current data. */
+    var restoreCandidate by mutableStateOf<BackupManifest?>(null)
+        private set
+
     /** File name offered by the system "save as" screen. */
     fun suggestedBackupName(): String = "odalo-${LocalDate.now(clock)}.zip"
 
-    fun backup(uri: Uri) = run(SettingsMessage.BACKUP_DONE, SettingsMessage.BACKUP_FAILED) {
+    fun backup(uri: Uri) = run(failure = { SettingsMessage.BACKUP_FAILED }) {
         backupManager.backupTo(uri)
+        message = SettingsMessage.BACKUP_DONE
+    }
+
+    fun prepareRestore(uri: Uri) = run(failure = ::restoreFailure) {
+        restoreCandidate = backupManager.prepareRestore(uri)
+    }
+
+    /** Confirms the restore, then calls [restart]: the data is swapped when the app starts again. */
+    fun confirmRestore(restart: () -> Unit) = run(failure = { SettingsMessage.RESTORE_FAILED }) {
+        restoreCandidate = null
+        backupManager.confirmRestore()
+        restart()
+    }
+
+    fun cancelRestore() {
+        restoreCandidate = null
+        viewModelScope.launch { backupManager.discardRestore() }
     }
 
     fun messageShown() {
         message = null
     }
 
+    private fun restoreFailure(e: Exception): SettingsMessage = when (e) {
+        is NewerBackupException -> SettingsMessage.RESTORE_NEWER
+        is InvalidBackupException -> SettingsMessage.RESTORE_INVALID
+        else -> SettingsMessage.RESTORE_FAILED
+    }
+
     private fun run(
-        success: SettingsMessage,
-        failure: SettingsMessage,
+        failure: (Exception) -> SettingsMessage,
         action: suspend () -> Unit,
     ) {
         if (busy) return
         busy = true
         viewModelScope.launch {
-            message = try {
+            try {
                 action()
-                success
             } catch (e: CancellationException) {
                 throw e
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 Log.w(TAG, "settings action failed", e)
-                failure
+                message = failure(e)
             } finally {
                 busy = false
             }

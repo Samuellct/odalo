@@ -19,9 +19,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -44,16 +42,11 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val snackbar = remember { SnackbarHostState() }
-    val messageText = viewModel.message?.let { stringResource(it.textRes()) }
-    LaunchedEffect(viewModel.message) {
-        if (messageText != null) {
-            snackbar.showSnackbar(messageText)
-            viewModel.messageShown()
-        }
-    }
+    SettingsMessages(viewModel, snackbar)
     val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ZIP_MIME)) { uri ->
         uri?.let(viewModel::backup)
     }
+    val restore = rememberRestoreFlow(viewModel)
 
     Scaffold(
         topBar = { BackTopBar(title = stringResource(R.string.title_settings), onBack = onBack) },
@@ -73,6 +66,11 @@ fun SettingsScreen(
                     label = stringResource(R.string.action_backup_now),
                     enabled = !viewModel.busy,
                     onClick = { saveBackup.launch(viewModel.suggestedBackupName()) },
+                )
+                SettingsRow(
+                    label = stringResource(R.string.action_restore),
+                    enabled = !viewModel.busy,
+                    onClick = restore,
                 )
             }
             SettingsSection(stringResource(R.string.settings_section_period))
@@ -107,7 +105,6 @@ private fun SettingsRow(
     val alpha = if (enabled) 1f else DISABLED_ALPHA
     Column(
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.Start,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = RowMinHeight)
@@ -124,10 +121,4 @@ private fun SettingsRow(
     }
 }
 
-private fun SettingsMessage.textRes(): Int = when (this) {
-    SettingsMessage.BACKUP_DONE -> R.string.message_backup_done
-    SettingsMessage.BACKUP_FAILED -> R.string.message_backup_failed
-}
-
-private const val ZIP_MIME = "application/zip"
 private const val DISABLED_ALPHA = 0.38f

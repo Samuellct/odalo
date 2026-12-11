@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <string name="app_name">Odalo</string>
 
     <string name="nav_home">Accueil</string>
@@ -81,6 +81,14 @@
     <string name="action_backup_now">Sauvegarder maintenant</string>
     <string name="message_backup_done">Sauvegarde enregistrée</string>
     <string name="message_backup_failed">La sauvegarde a échoué</string>
+    <string name="action_restore">Restaurer une sauvegarde</string>
+    <string name="action_replace">Remplacer</string>
+    <string name="dialog_restore_title">Remplacer les données ?</string>
+    <string name="dialog_restore_text">Les pleins, dépenses, trajets et réglages actuels seront remplacés par ceux de la sauvegarde du %1$s à %2$s, puis l’app redémarrera.</string>
+    <string name="message_restore_invalid">Ce fichier n’est pas une sauvegarde Odalo</string>
+    <string name="message_restore_newer">Cette sauvegarde vient d’une version plus récente d’Odalo</string>
+    <string name="message_restore_failed">La restauration a échoué</string>
+    <string name="message_restore_done">Données restaurées</string>
     <string name="settings_section_period">Période d’analyse</string>
     <string name="settings_section_trips">Trajets automatiques</string>
 </resources>

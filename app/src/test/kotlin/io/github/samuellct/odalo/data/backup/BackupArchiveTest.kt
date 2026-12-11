@@ -8,7 +8,9 @@ import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayOutputStream
 import java.io.StringReader
 import java.time.OffsetDateTime
+import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 class BackupArchiveTest {
     @get:Rule
@@ -101,6 +103,84 @@ class BackupArchiveTest {
         assertEquals(listOf("manifest.properties", "database/odalo.db"), entries.keys.toList())
     }
 
+    @Test
+    fun extractGivesBackManifestAndFiles() {
+        val db = tmp.newFile("odalo.db").apply { writeText("db") }
+        val photos = tmp.newFolder("photos").apply { resolve("a.jpg").writeText("a") }
+        val bytes = ByteArrayOutputStream().also {
+            BackupArchive.write(it, manifest, listOf(BackupArchive.Source(DB_ENTRY, db)), photos)
+        }.toByteArray()
+        val target = tmp.newFolder("out")
+
+        val read = extract(bytes, target)
+
+        assertEquals(2, read.schemaVersion)
+        assertEquals("db", target.resolve(DB_ENTRY).readText())
+        assertEquals("a", target.resolve("photos/a.jpg").readText())
+    }
+
+    @Test
+    fun backupFromNewerSchemaIsRejectedAsNewer() {
+        val bytes = rawZip(manifest.copy(schemaVersion = 3).toText(), DB_ENTRY to "db")
+
+        assertThrows(NewerBackupException::class.java) { extract(bytes, tmp.newFolder("out")) }
+    }
+
+    @Test
+    fun fileWithoutManifestIsRejected() {
+        val bytes = rawZip(null, DB_ENTRY to "db")
+
+        assertThrows(InvalidBackupException::class.java) { extract(bytes, tmp.newFolder("out")) }
+    }
+
+    @Test
+    fun fileThatIsNotAZipIsRejected() {
+        val bytes = "plain text, not an archive".toByteArray()
+
+        assertThrows(InvalidBackupException::class.java) { extract(bytes, tmp.newFolder("out")) }
+    }
+
+    @Test
+    fun backupWithoutDatabaseIsRejected() {
+        val bytes = rawZip(manifest.toText(), "photos/a.jpg" to "a")
+
+        assertThrows(InvalidBackupException::class.java) { extract(bytes, tmp.newFolder("out")) }
+    }
+
+    @Test
+    fun unexpectedEntryIsRejected() {
+        val bytes = rawZip(manifest.toText(), DB_ENTRY to "db", "scripts/run.sh" to "x")
+
+        assertThrows(InvalidBackupException::class.java) { extract(bytes, tmp.newFolder("out")) }
+    }
+
+    @Test
+    fun entryClimbingOutOfTheFolderIsRejectedAndNothingLandsOutside() {
+        val bytes = rawZip(manifest.toText(), DB_ENTRY to "db", "photos/../../evil.txt" to "x")
+        val target = tmp.newFolder("out")
+
+        assertThrows(InvalidBackupException::class.java) { extract(bytes, target) }
+        assertEquals(false, tmp.root.resolve("evil.txt").exists())
+    }
+
+    private fun extract(bytes: ByteArray, target: java.io.File) =
+        BackupArchive.extract(bytes.inputStream(), target, maxSchemaVersion = 2, DB_ENTRY, SETTINGS_ENTRY)
+
+    /** A ZIP written by hand, to build files the app itself would never write. */
+    private fun rawZip(manifestText: String?, vararg entries: Pair<String, String>): ByteArray =
+        ByteArrayOutputStream().also { out ->
+            ZipOutputStream(out).use { zip ->
+                manifestText?.let {
+                    zip.putNextEntry(ZipEntry(BackupManifest.ENTRY_NAME))
+                    zip.write(it.toByteArray())
+                }
+                entries.forEach { (name, text) ->
+                    zip.putNextEntry(ZipEntry(name))
+                    zip.write(text.toByteArray())
+                }
+            }
+        }.toByteArray()
+
     private fun zipEntries(
         sources: List<BackupArchive.Source>,
         photos: java.io.File?,
@@ -111,5 +191,10 @@ class BackupArchiveTest {
             generateSequence { zip.nextEntry }.forEach { result[it.name] = zip.readBytes().decodeToString() }
         }
         return result
+    }
+
+    private companion object {
+        const val DB_ENTRY = "database/odalo.db"
+        const val SETTINGS_ENTRY = "settings/settings.preferences_pb"
     }
 }

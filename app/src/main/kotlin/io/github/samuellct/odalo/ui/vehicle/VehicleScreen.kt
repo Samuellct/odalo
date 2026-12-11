@@ -16,10 +16,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
@@ -36,17 +40,28 @@ import io.github.samuellct.odalo.ui.components.ScreenMargin
 import io.github.samuellct.odalo.ui.components.SpaceLg
 import io.github.samuellct.odalo.ui.components.SpaceMd
 import io.github.samuellct.odalo.ui.components.messageText
+import io.github.samuellct.odalo.ui.settings.SettingsMessages
+import io.github.samuellct.odalo.ui.settings.SettingsViewModel
+import io.github.samuellct.odalo.ui.settings.rememberRestoreFlow
 
 /**
  * Vehicle form. With [onBack] it edits the vehicle and shows a back arrow; without it, it is the
- * first screen of the app and creates the vehicle.
+ * first screen of the app and creates the vehicle, or restores a backup made on another phone.
  */
 @Composable
 fun VehicleScreen(
     onBack: (() -> Unit)?,
     onSaved: () -> Unit = { onBack?.invoke() },
     viewModel: VehicleViewModel = hiltViewModel(),
+    backupViewModel: SettingsViewModel = hiltViewModel(),
 ) {
+    val snackbar = remember { SnackbarHostState() }
+    val restore = if (onBack == null) {
+        SettingsMessages(backupViewModel, snackbar)
+        rememberRestoreFlow(backupViewModel)
+    } else {
+        null
+    }
     Scaffold(
         topBar = {
             if (onBack != null) {
@@ -55,6 +70,7 @@ fun VehicleScreen(
                 FirstVehicleTopBar()
             }
         },
+        snackbarHost = { SnackbarHost(snackbar) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         if (viewModel.loaded) {
@@ -63,6 +79,8 @@ fun VehicleScreen(
                 errors = if (viewModel.showErrors) viewModel.form.errors() else emptySet(),
                 onChange = viewModel::update,
                 onSave = { viewModel.save(onSaved) },
+                onRestore = restore,
+                restoreEnabled = !backupViewModel.busy,
                 modifier = Modifier.padding(padding),
             )
         }
@@ -87,6 +105,8 @@ private fun VehicleFormContent(
     errors: Set<VehicleFieldError>,
     onChange: (VehicleForm.() -> VehicleForm) -> Unit,
     onSave: () -> Unit,
+    onRestore: (() -> Unit)?,
+    restoreEnabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -133,9 +153,29 @@ private fun VehicleFormContent(
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(SpaceMd))
-        // Square corners, as everywhere outside the floating button, fields and dialogs.
-        Button(onClick = onSave, shape = RectangleShape, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.action_save))
+        FormActions(onSave, onRestore, restoreEnabled)
+    }
+}
+
+/** Save, and on the first screen only, restore a backup instead of typing the vehicle. */
+@Composable
+private fun FormActions(
+    onSave: () -> Unit,
+    onRestore: (() -> Unit)?,
+    restoreEnabled: Boolean,
+) {
+    // Square corners, as everywhere outside the floating button, fields and dialogs.
+    Button(onClick = onSave, shape = RectangleShape, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.action_save))
+    }
+    onRestore?.let {
+        TextButton(
+            onClick = it,
+            enabled = restoreEnabled,
+            shape = RectangleShape,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.action_restore))
         }
     }
 }

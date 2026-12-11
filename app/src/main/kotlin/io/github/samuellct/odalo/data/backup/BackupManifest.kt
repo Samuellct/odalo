@@ -62,5 +62,8 @@ data class BackupManifest(
     }
 }
 
-/** The file is not an Odalo backup, is damaged, or comes from a newer version of the app. */
-class InvalidBackupException(message: String, cause: Throwable? = null) : Exception(message, cause)
+/** The file is not an Odalo backup, or it is damaged. */
+open class InvalidBackupException(message: String, cause: Throwable? = null) : Exception(message, cause)
+
+/** The backup comes from a newer version of the app, whose database this version cannot read. */
+class NewerBackupException(message: String) : InvalidBackupException(message)
