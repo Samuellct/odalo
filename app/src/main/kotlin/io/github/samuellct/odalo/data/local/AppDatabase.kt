@@ -1,8 +1,11 @@
 package io.github.samuellct.odalo.data.local
 
+import androidx.room3.AutoMigration
 import androidx.room3.ColumnTypeConverters
 import androidx.room3.Database
+import androidx.room3.DeleteColumn
 import androidx.room3.RoomDatabase
+import androidx.room3.migration.AutoMigrationSpec
 import io.github.samuellct.odalo.data.local.dao.ExpenseDao
 import io.github.samuellct.odalo.data.local.dao.FuelEntryDao
 import io.github.samuellct.odalo.data.local.dao.TripDao
@@ -21,8 +24,11 @@ import io.github.samuellct.odalo.data.local.entity.VehicleEntity
         TripEntity::class,
         TripPointEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2, spec = AppDatabase.DropFuelEntryPhoto::class),
+    ],
 )
 @ColumnTypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -33,6 +39,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun expenseDao(): ExpenseDao
 
     abstract fun tripDao(): TripDao
+
+    /** Version 2: fill-ups no longer keep a receipt photo. */
+    @DeleteColumn(tableName = "fuel_entry", columnName = "photoPath")
+    class DropFuelEntryPhoto : AutoMigrationSpec
 
     companion object {
         const val FILE_NAME = "odalo.db"

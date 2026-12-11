@@ -29,7 +29,6 @@ class ConsumptionTest {
         station = null,
         isFull = isFull,
         previousMissed = previousMissed,
-        photoPath = null,
     )
 
     private fun List<FuelEntry>.consumptions() = Consumption.perFillUp(this).map { it.consumption }

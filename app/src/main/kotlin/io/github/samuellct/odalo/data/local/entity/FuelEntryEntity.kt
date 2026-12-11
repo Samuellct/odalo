@@ -32,6 +32,4 @@ data class FuelEntryEntity(
     val station: String?,
     val isFull: Boolean,
     val previousMissed: Boolean,
-    /** Path relative to the app's private files directory. */
-    val photoPath: String?,
 )

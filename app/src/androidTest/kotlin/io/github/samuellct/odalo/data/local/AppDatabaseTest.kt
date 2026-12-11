@@ -131,7 +131,6 @@ class AppDatabaseTest {
         station = "Test station",
         isFull = true,
         previousMissed = false,
-        photoPath = null,
     )
 
     private fun expense(vehicleId: Long) = ExpenseEntity(

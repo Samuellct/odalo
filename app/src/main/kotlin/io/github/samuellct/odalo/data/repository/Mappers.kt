@@ -27,7 +27,6 @@ internal fun FuelEntryEntity.toDomain() = FuelEntry(
     station = station,
     isFull = isFull,
     previousMissed = previousMissed,
-    photoPath = photoPath,
 )
 
 internal fun FuelEntry.toEntity() = FuelEntryEntity(
@@ -42,7 +41,6 @@ internal fun FuelEntry.toEntity() = FuelEntryEntity(
     station = station,
     isFull = isFull,
     previousMissed = previousMissed,
-    photoPath = photoPath,
 )
 
 internal fun ExpenseEntity.toDomain() =
