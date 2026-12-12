@@ -127,6 +127,8 @@
     <string name="trip_permission_granted">Accordée</string>
     <string name="trip_permission_missing">Non accordée</string>
     <string name="trip_permission_to_check">À vérifier</string>
+    <string name="trip_device">Appareil de la voiture</string>
+    <string name="trip_device_none">Aucun</string>
     <string name="action_allow">Autoriser</string>
     <string name="action_open">Ouvrir</string>
     <string name="title_new_expense">Nouvelle dépense</string>

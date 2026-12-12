@@ -44,6 +44,17 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Car Bluetooth connection and disconnection; wakes the app even when it is closed. -->
+        <receiver
+            android:name=".data.trip.BluetoothConnectionReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
+
         <!-- WorkManager is started by OdaloApp, with the Hilt worker factory. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
