@@ -2,6 +2,7 @@ package io.github.samuellct.odalo.domain.repository
 
 import io.github.samuellct.odalo.domain.model.Trip
 import io.github.samuellct.odalo.domain.model.TripPoint
+import io.github.samuellct.odalo.domain.model.TripState
 import kotlinx.coroutines.flow.Flow
 
 interface TripRepository {
@@ -12,6 +13,12 @@ interface TripRepository {
 
     /** Points of a trip in time order. */
     fun observePoints(tripId: Long): Flow<List<TripPoint>>
+
+    /** Trips in [state], oldest first. */
+    suspend fun getByState(state: TripState): List<Trip>
+
+    /** Points of a trip in time order. */
+    suspend fun getPoints(tripId: Long): List<TripPoint>
 
     suspend fun add(trip: Trip): Long
 

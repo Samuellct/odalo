@@ -109,6 +109,22 @@ class AppDatabaseTest {
         assertTrue(db.tripDao().observePoints(tripId).first().isEmpty())
     }
 
+    @Test
+    fun tripsLeftRecordingAndTheirPointsAreReadInOrder() = runTest {
+        val vehicleId = db.vehicleDao().insert(vehicle())
+        db.tripDao().insert(trip(vehicleId))
+        val open = db.tripDao().insert(trip(vehicleId).copy(endedAt = null, distanceM = 0, state = TripState.RECORDING))
+        val later = point(open).copy(timestamp = Instant.parse("2026-12-10T08:00:02Z"))
+        db.tripDao().insertPoint(later)
+        db.tripDao().insertPoint(point(open))
+
+        val recording = db.tripDao().getByState(TripState.RECORDING)
+        val points = db.tripDao().getPoints(open)
+
+        assertEquals(listOf(open), recording.map { it.id })
+        assertEquals(listOf(point(open).timestamp, later.timestamp), points.map { it.timestamp })
+    }
+
     private fun vehicle() = VehicleEntity(
         name = "Test car",
         fuelType = FuelType.GAZOLE,

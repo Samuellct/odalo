@@ -131,6 +131,12 @@
     <string name="notification_trip_recording">Trajet en cours</string>
     <string name="trip_device">Appareil de la voiture</string>
     <string name="trip_device_none">Aucun</string>
+    <string name="trip_grace_delay">Délai de grâce</string>
+    <string name="trip_min_distance">Distance minimale</string>
+    <string name="trip_stillness_timeout">Délai d’immobilité</string>
+    <string name="unit_seconds">%1$d\u00A0s</string>
+    <string name="unit_minutes">%1$d\u00A0min</string>
+    <string name="unit_metres">%1$s\u00A0m</string>
     <string name="action_allow">Autoriser</string>
     <string name="action_open">Ouvrir</string>
     <string name="title_new_expense">Nouvelle dépense</string>

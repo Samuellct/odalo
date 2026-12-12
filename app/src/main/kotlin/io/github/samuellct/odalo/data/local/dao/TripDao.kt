@@ -7,6 +7,7 @@ import androidx.room3.Query
 import androidx.room3.Update
 import io.github.samuellct.odalo.data.local.entity.TripEntity
 import io.github.samuellct.odalo.data.local.entity.TripPointEntity
+import io.github.samuellct.odalo.domain.model.TripState
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -20,6 +21,13 @@ interface TripDao {
 
     @Query("SELECT * FROM trip WHERE id = :id")
     fun observe(id: Long): Flow<TripEntity?>
+
+    /** Trips in [state], oldest first: RECORDING ones left by a killed recording are closed from these. */
+    @Query("SELECT * FROM trip WHERE state = :state ORDER BY startedAt, id")
+    suspend fun getByState(state: TripState): List<TripEntity>
+
+    @Query("SELECT * FROM trip_point WHERE tripId = :tripId ORDER BY timestamp, id")
+    suspend fun getPoints(tripId: Long): List<TripPointEntity>
 
     @Query("SELECT * FROM trip_point WHERE tripId = :tripId ORDER BY timestamp")
     fun observePoints(tripId: Long): Flow<List<TripPointEntity>>

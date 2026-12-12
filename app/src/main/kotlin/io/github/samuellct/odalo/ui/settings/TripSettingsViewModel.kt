@@ -24,6 +24,18 @@ class TripSettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setTriggerDeviceAddress(address) }
     }
 
+    fun chooseGraceDelay(seconds: Int) {
+        viewModelScope.launch { settingsRepository.setGraceDelaySeconds(seconds) }
+    }
+
+    fun chooseMinDistance(metres: Int) {
+        viewModelScope.launch { settingsRepository.setMinTripDistanceM(metres) }
+    }
+
+    fun chooseStillnessTimeout(minutes: Int) {
+        viewModelScope.launch { settingsRepository.setStillnessTimeoutMinutes(minutes) }
+    }
+
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
     }

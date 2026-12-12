@@ -3,6 +3,7 @@ package io.github.samuellct.odalo.data.repository
 import io.github.samuellct.odalo.data.local.dao.TripDao
 import io.github.samuellct.odalo.domain.model.Trip
 import io.github.samuellct.odalo.domain.model.TripPoint
+import io.github.samuellct.odalo.domain.model.TripState
 import io.github.samuellct.odalo.domain.repository.TripRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -18,6 +19,10 @@ class RoomTripRepository @Inject constructor(
 
     override fun observePoints(tripId: Long): Flow<List<TripPoint>> =
         dao.observePoints(tripId).map { list -> list.map { it.toDomain() } }
+
+    override suspend fun getByState(state: TripState): List<Trip> = dao.getByState(state).map { it.toDomain() }
+
+    override suspend fun getPoints(tripId: Long): List<TripPoint> = dao.getPoints(tripId).map { it.toDomain() }
 
     override suspend fun add(trip: Trip): Long = dao.insert(trip.toEntity())
 
