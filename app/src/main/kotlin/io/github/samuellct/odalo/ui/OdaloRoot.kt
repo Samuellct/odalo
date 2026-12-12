@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -44,11 +45,14 @@ import io.github.samuellct.odalo.ui.navigation.FuelRoute
 import io.github.samuellct.odalo.ui.navigation.HomeRoute
 import io.github.samuellct.odalo.ui.navigation.SettingsRoute
 import io.github.samuellct.odalo.ui.navigation.Tab
+import io.github.samuellct.odalo.ui.navigation.TripSetupRoute
 import io.github.samuellct.odalo.ui.navigation.TripsRoute
 import io.github.samuellct.odalo.ui.navigation.VehicleRoute
 import io.github.samuellct.odalo.ui.navigation.route
 import io.github.samuellct.odalo.ui.settings.RestoreResultMessage
 import io.github.samuellct.odalo.ui.settings.SettingsScreen
+import io.github.samuellct.odalo.ui.trips.TripSetupScreen
+import io.github.samuellct.odalo.ui.trips.TripsScreen
 import io.github.samuellct.odalo.ui.vehicle.VehicleScreen
 
 private const val FADE_MS = 150
@@ -117,13 +121,25 @@ private fun TabsHost(vehicleName: String) {
             composable<ExpensesRoute> {
                 ExpenseListScreen(onOpen = { id -> navController.navigate(ExpenseFormRoute(id)) })
             }
-            composable<TripsRoute> { EmptyTab() }
-            composable<VehicleRoute> { VehicleScreen(onBack = { navController.popBackStack() }) }
-            composable<SettingsRoute> { SettingsScreen(onBack = { navController.popBackStack() }) }
-            composable<FuelFormRoute> { FuelFormScreen(onBack = { navController.popBackStack() }) }
-            composable<ExpenseFormRoute> { ExpenseFormScreen(onBack = { navController.popBackStack() }) }
+            composable<TripsRoute> { TripsScreen(onOpenSetup = { navController.navigate(TripSetupRoute) }) }
+            secondaryScreens(navController)
         }
     }
+}
+
+/** Screens opened from the tabs, each with its own back arrow and no bottom bar. */
+private fun NavGraphBuilder.secondaryScreens(navController: NavHostController) {
+    val back: () -> Unit = { navController.popBackStack() }
+    composable<VehicleRoute> { VehicleScreen(onBack = back) }
+    composable<SettingsRoute> {
+        SettingsScreen(
+            onBack = back,
+            onOpenTripSetup = { navController.navigate(TripSetupRoute) { launchSingleTop = true } },
+        )
+    }
+    composable<TripSetupRoute> { TripSetupScreen(onBack = back) }
+    composable<FuelFormRoute> { FuelFormScreen(onBack = back) }
+    composable<ExpenseFormRoute> { ExpenseFormScreen(onBack = back) }
 }
 
 /** The floating button of a tab: an expense on Dépenses, a fill-up anywhere else, none off the tabs. */
@@ -141,12 +157,6 @@ private fun TabFab(tab: Tab?, shrunk: Boolean, navigate: (Any) -> Unit) {
             expanded = !shrunk,
         )
     }
-}
-
-/** Placeholder content of a tab until its own screen is built. */
-@Composable
-private fun EmptyTab() {
-    Box(Modifier.fillMaxSize())
 }
 
 private fun NavDestination.currentTab(): Tab? = Tab.entries.firstOrNull { hasRoute(it.route::class) }

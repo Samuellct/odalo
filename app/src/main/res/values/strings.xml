@@ -110,6 +110,25 @@
     <string name="period_insurance_year">Année d’assurance</string>
     <string name="period_insurance_missing">Date d’assurance non renseignée</string>
     <string name="settings_section_trips">Trajets automatiques</string>
+    <string name="title_trip_setup">Trajets automatiques</string>
+    <string name="trip_permissions">Autorisations</string>
+    <string name="trip_permissions_all_granted">Toutes accordées</string>
+    <plurals name="trip_permissions_missing">
+        <item quantity="one">%1$d autorisation manquante</item>
+        <item quantity="many">%1$d autorisations manquantes</item>
+        <item quantity="other">%1$d autorisations manquantes</item>
+    </plurals>
+    <string name="trip_permission_nearby">Appareils à proximité</string>
+    <string name="trip_permission_location">Position pendant l’utilisation</string>
+    <string name="trip_permission_background">Position en arrière-plan</string>
+    <string name="trip_permission_notifications">Notifications</string>
+    <string name="trip_permission_battery">Batterie sans optimisation</string>
+    <string name="trip_permission_never_sleeping">Applis jamais en veille</string>
+    <string name="trip_permission_granted">Accordée</string>
+    <string name="trip_permission_missing">Non accordée</string>
+    <string name="trip_permission_to_check">À vérifier</string>
+    <string name="action_allow">Autoriser</string>
+    <string name="action_open">Ouvrir</string>
     <string name="title_new_expense">Nouvelle dépense</string>
     <string name="title_edit_expense">Dépense</string>
     <string name="action_add_expense">Ajouter une dépense</string>

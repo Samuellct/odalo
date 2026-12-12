@@ -57,6 +57,7 @@ import java.time.ZoneId
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
+    onOpenTripSetup: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -97,7 +98,7 @@ fun SettingsScreen(
                 )
             }
             PeriodSection()
-            SettingsSection(stringResource(R.string.settings_section_trips))
+            TripsSection(onOpenSetup = onOpenTripSetup)
         }
     }
 }
@@ -238,7 +239,7 @@ internal fun SettingsSection(
  * optional control at the end.
  */
 @Composable
-private fun SettingsRow(
+internal fun SettingsRow(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
