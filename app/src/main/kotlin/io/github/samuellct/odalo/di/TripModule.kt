@@ -5,11 +5,11 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.samuellct.odalo.data.trip.CarConnectionHandler
-import io.github.samuellct.odalo.data.trip.LoggingCarConnectionHandler
+import io.github.samuellct.odalo.data.trip.ServiceCarConnectionHandler
 
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class TripModule {
     @Binds
-    abstract fun bindCarConnectionHandler(impl: LoggingCarConnectionHandler): CarConnectionHandler
+    abstract fun bindCarConnectionHandler(impl: ServiceCarConnectionHandler): CarConnectionHandler
 }

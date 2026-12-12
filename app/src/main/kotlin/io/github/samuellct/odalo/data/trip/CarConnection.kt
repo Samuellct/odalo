@@ -1,6 +1,9 @@
 package io.github.samuellct.odalo.data.trip
 
+import android.app.ForegroundServiceStartNotAllowedException
+import android.content.Context
 import android.util.Log
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import javax.inject.Inject
 
@@ -23,10 +26,27 @@ fun interface CarConnectionHandler {
 fun isTriggerDevice(deviceAddress: String?, chosenAddress: String?): Boolean =
     deviceAddress != null && chosenAddress != null && deviceAddress.equals(chosenAddress, ignoreCase = true)
 
-/** Only writes the change to the log, until the recording service handles it. */
-class LoggingCarConnectionHandler @Inject constructor() : CarConnectionHandler {
+/**
+ * Hands the change to [TripRecordingService]. A connection starts it in the foreground, which Android
+ * allows from the background only with battery optimisation off. A disconnection reaches it only while
+ * it runs: otherwise there is no trip to end.
+ */
+class ServiceCarConnectionHandler @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+) : CarConnectionHandler {
     override fun onCarConnection(change: CarConnection, at: Instant) {
         Log.i(TRIP_LOG_TAG, "car $change at $at")
+        val intent = TripRecordingService.intent(context, change, at.toEpochMilli())
+        try {
+            when (change) {
+                CarConnection.CONNECTED -> context.startForegroundService(intent)
+                CarConnection.DISCONNECTED -> context.startService(intent)
+            }
+        } catch (e: ForegroundServiceStartNotAllowedException) {
+            Log.w(TRIP_LOG_TAG, "recording service not allowed to start: ${e.message}")
+        } catch (_: IllegalStateException) {
+            Log.i(TRIP_LOG_TAG, "no recording in progress")
+        }
     }
 }
 
